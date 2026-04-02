@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CobradorPro+</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --gold: #f0a500;
+            --gold-dark: #b37b00;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --red: #ef4444;
+            --green: #22c55e;
+            --blue: #3b82f6;
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-sans: 'Syne', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+        }
+
+        /* Utilities */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--font-serif);
+        }
+
+        /* Auth Screens */
+        .auth-container {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(240, 165, 0, 0.1), transparent 70%);
+        }
+
+        .logo {
+            font-size: 3rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--gold);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(to right, var(--gold), var(--gold-dark));
+            border: none;
+            border-radius: 12px;
+            color: black;
+            font-weight: bold;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            margin-top: 1rem;
+            font-size: 1rem;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        /* Main Layout */
+        #main-layout {
+            padding-bottom: 80px;
+        }
+
+        .top-bar {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-small {
+            font-size: 1.5rem;
+            color: var(--gold);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 0 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card i {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0.1;
+            width: 40px;
+            height: 40px;
+        }
+
+        .stat-card span {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .stat-card h3 {
+            font-size: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header a {
+            color: var(--gold);
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+
+        .list-container {
+            padding: 0 1.5rem;
+        }
+
+        .list-item {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .list-item:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #333, #111);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-right: 1rem;
+        }
+
+        .item-info h4 {
+            font-family: var(--font-sans);
+            font-size: 1rem;
+        }
+
+        .item-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .item-value {
+            text-align: right;
+        }
+
+        .item-value .amount {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .item-value .status {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--green);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 1rem 0;
+            z-index: 50;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--gold);
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Detail View */
+        .nav-header {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-icon {
+            background: var(--bg-card);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .text-red { color: var(--red); }
+        .text-blue { color: var(--blue); }
+
+        .hero-card {
+            text-align: center;
+            margin: 0 1.5rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gold);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 60;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Loader */
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: var(--gold);
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes rotation {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen active">
+            <div class="loader"></div>
+        </div>
+
+        <!-- Main Layout -->
+        <div id="main-layout" class="screen">
+            <div class="background-particles"></div>
+            
+            <header class="top-bar">
+                <h1 class="logo-small">CobradorPro+</h1>
+                <div id="user-badge"></div>
+            </header>
+
+            <main id="content-area">
+                <!-- Dashboard -->
+                <div id="dashboard-view" class="view">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i data-feather="dollar-sign" class="icon-gold"></i>
+                            <span>A Receber</span>
+                            <h3 id="stat-receivable">R$ 0,00</h3>
+                        </div>
+                        <div class="stat-card">
+                            <i data-feather="trending-up" class="icon-green"></i>
+                            <span>Juros</span>
+                            <h3 id="stat-interest">R$ 0,00</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="section-header">
+                        <h3>Recentes</h3>
+                        <a href="#" onclick="router.navigate('/debtors')">Ver todos</a>
+                    </div>
+                    <div id="recent-debtors-list" class="list-container"></div>
+                </div>
+
+                <!-- Debtors List -->
+                <div id="debtors-view" class="view">
+                    <div class="search-bar">
+                        <i data-feather="search"></i>
+                        <input type="text" id="search-input" placeholder="Buscar devedor...">
+                    </div>
+                    <div id="debtors-list" class="list-container"></div>
+                </div>
+
+                <!-- Add Debtor -->
+                <div id="add-view" class="view">
+                    <h2 class="page-title">Novo Empréstimo</h2>
+                    <form id="add-debtor-form">
+                        <div class="card">
+                            <div class="input-group">
+                                <label>Nome do Devedor</label>
+                                <input type="text" id="add-name" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Valor (R$)</label>
+                                <input type="number" id="add-amount" step="0.01" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Data</label>
+                                <input type="date" id="add-date" required>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="input-group">
+                                <label>Juros (%)</label>
+                                <input type="number" id="add-rate" value="10" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Parcelas</label>
+                                <input type="number" id="add-installments" value="1" min="1" max="24" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Salvar Empréstimo</button>
+                    </form>
+                </div>
+
+                <!-- Debtor Detail -->
+                <div id="detail-view" class="view">
+                    <div class="nav-header">
+                        <button onclick="router.navigate('/debtors')" class="btn-icon"><i data-feather="arrow-left"></i></button>
+                        <button id="btn-delete-debtor" class="btn-icon text-red"><i data-feather="trash-2"></i></button>
+                    </div>
+                    
+                    <div id="detail-hero" class="card hero-card">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <button id="btn-add-payment" class="btn-primary mb-4">
+                        <i data-feather="check-circle"></i> Registrar Pagamento
+                    </button>
+
+                    <h3>Histórico</h3>
+                    <div id="payment-history" class="list-container"></div>
+                </div>
+
+                <!-- Profile -->
+                <div id="profile-view" class="view">
+                    <h2 class="page-title">Perfil</h2>
+                    <div class="card profile-card">
+                        <div class="avatar-large">
+                            <i data-feather="user"></i>
+                        </div>
+                        <h3 id="profile-name">Nome</h3>
+                        <p id="profile-email">email@email.com</p>
+                        <div id="profile-premium-badge"></div>
+                    </div>
+
+                    <div class="menu-list">
+                        <button class="menu-item" onclick="alert('Funcionalidade Premium')">
+                            <i data-feather="file-text" class="text-blue"></i>
+                            <span>Exportar Relatório</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <nav class="bottom-nav">
+                <a href="#" onclick="router.navigate('/')" class="nav-item" id="nav-home">
+                    <i data-feather="home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" onclick="router.navigate('/debtors')" class="nav-item" id="nav-debtors">
+                    <i data-feather="users"></i>
+                    <span>Devedores</span>
+                </a>
+                <a href="#" onclick="router.navigate('/add')" class="nav-item" id="nav-add">
+                    <i data-feather="plus-circle"></i>
+                    <span>Add</span>
+                </a>
+                <a href="#" onclick="router.navigate('/profile')" class="nav-item" id="nav-profile">
+                    <i data-feather="settings"></i>
+                    <span>Perfil</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Payment Modal -->
+        <div id="payment-modal" class="modal">
+            <div class="modal-content">
+                <h3>Novo Pagamento</h3>
+                <input type="number" id="payment-amount-input" placeholder="Valor (R$)">
+                <div class="modal-actions">
+                    <button onclick="ui.closeModal()" class="btn-secondary">Cancelar</button>
+                    <button onclick="ui.confirmPayment()" class="btn-primary">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Local Storage Database Simulation ---
+        const db = {
+            init: () => {
+                if (!localStorage.getItem('app_installed_at')) {
+                    localStorage.setItem('app_installed_at', new Date().toISOString());
+                }
+                if (!localStorage.getItem('debtors')) {
+                    localStorage.setItem('debtors', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('payments')) {
+                    localStorage.setItem('payments', JSON.stringify([]));
+                }
+                // User profile
+                if (!localStorage.getItem('user')) {
+                    localStorage.setItem('user', JSON.stringify({
+                        name: 'Usuário Padrão',
+                        email: 'usuario@padrao.com',
+                        is_premium: false
+                    }));
+                }
+            },
+            getDebtors: () => JSON.parse(localStorage.getItem('debtors')),
+            saveDebtor: (debtor) => {
+                const debtors = db.getDebtors();
+                debtor.id = Date.now();
+                debtor.created_at = new Date().toISOString();
+                debtors.push(debtor);
+                localStorage.setItem('debtors', JSON.stringify(debtors));
+                return debtor;
+            },
+            deleteDebtor: (id) => {
+                const debtors = db.getDebtors().filter(d => d.id != id);
+                localStorage.setItem('debtors', JSON.stringify(debtors));
+            },
+            getDebtor: (id) => db.getDebtors().find(d => d.id == id),
+            getPayments: (debtorId) => {
+                const payments = JSON.parse(localStorage.getItem('payments'));
+                return payments.filter(p => p.debtor_id == debtorId).sort((a, b) => new Date(b.payment_date) - new Date(a.payment_date));
+            },
+            savePayment: (payment) => {
+                const payments = JSON.parse(localStorage.getItem('payments'));
+                payment.id = Date.now();
+                payments.push(payment);
+                localStorage.setItem('payments', JSON.stringify(payments));
+                return payment;
+            },
+            getUser: () => JSON.parse(localStorage.getItem('user'))
+        };
+
+        // --- Application State ---
+        const state = {
+            user: null,
+            debtors: [],
+            currentDebtor: null,
+        };
+
+        // --- Router (Hash Based to fix 404 on deploy) ---
+        const router = {
+            navigate: (path) => {
+                window.location.hash = path;
+            },
+            handleRoute: () => {
+                let path = window.location.hash.slice(1) || '/';
+                
+                // Hide all screens/views
+                document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+                // Initialize DB if needed
+                if (!state.user) {
+                    db.init();
+                    state.user = db.getUser();
+                }
+
+                router.renderProtected(path);
+            },
+            renderProtected: (path) => {
+                document.getElementById('main-layout').classList.add('active');
+
+                if (path === '/' || path === '') {
+                    document.getElementById('dashboard-view').classList.add('active');
+                    document.getElementById('nav-home').classList.add('active');
+                    dashboard.render();
+                } else if (path === '/debtors') {
+                    document.getElementById('debtors-view').classList.add('active');
+                    document.getElementById('nav-debtors').classList.add('active');
+                    debtors.renderList();
+                } else if (path === '/add') {
+                    document.getElementById('add-view').classList.add('active');
+                    document.getElementById('nav-add').classList.add('active');
+                } else if (path === '/profile') {
+                    document.getElementById('profile-view').classList.add('active');
+                    document.getElementById('nav-profile').classList.add('active');
+                    profile.render();
+                } else if (path.startsWith('/debtors/')) {
+                    const id = path.split('/')[2];
+                    document.getElementById('detail-view').classList.add('active');
+                    debtors.renderDetail(id);
+                }
+            }
+        };
+
+        // --- Dashboard Logic ---
+        const dashboard = {
+            render: () => {
+                const data = db.getDebtors();
+                state.debtors = data;
+
+                let totalReceivable = 0;
+                let totalInterest = 0;
+
+                data.forEach(d => {
+                    const principal = d.amount_loaned;
+                    const i = d.interest_rate / 100;
+                    const n = d.installments_count;
+                    
+                    let pmt = 0;
+                    if (i === 0) pmt = principal / n;
+                    else pmt = principal * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
+                    
+                    const totalAmount = pmt * n;
+                    const payments = db.getPayments(d.id);
+                    const paid = payments.reduce((acc, p) => acc + p.amount, 0);
+                    const remaining = totalAmount - paid;
+
+                    if (remaining > 0) totalReceivable += remaining;
+                    totalInterest += (totalAmount - principal);
+                });
+
+                document.getElementById('stat-receivable').textContent = utils.formatCurrency(totalReceivable);
+                document.getElementById('stat-interest').textContent = utils.formatCurrency(totalInterest);
+
+                const recentList = document.getElementById('recent-debtors-list');
+                recentList.innerHTML = data.slice(0, 5).map(d => ui.createDebtorItem(d)).join('');
+                feather.replace();
+            }
+        };
+
+        // --- Debtors Logic ---
+        const debtors = {
+            renderList: () => {
+                const data = db.getDebtors();
+                state.debtors = data;
+                
+                const list = document.getElementById('debtors-list');
+                list.innerHTML = data.map(d => ui.createDebtorItem(d)).join('');
+                feather.replace();
+            },
+            add: (data) => {
+                db.saveDebtor(data);
+                router.navigate('/debtors');
+            },
+            renderDetail: (id) => {
+                const data = db.getDebtor(id);
+                if (!data) {
+                    router.navigate('/debtors');
+                    return;
+                }
+                state.currentDebtor = data;
+                const payments = db.getPayments(id);
+
+                // Calculate
+                const principal = data.amount_loaned;
+                const i = data.interest_rate / 100;
+                const n = data.installments_count;
+                let pmt = 0;
+                if (i === 0) pmt = principal / n;
+                else pmt = principal * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
+                
+                const totalAmount = pmt * n;
+                const totalPaid = payments.reduce((acc, p) => acc + p.amount, 0);
+                const remaining = totalAmount - totalPaid;
+                const progress = Math.min((totalPaid / totalAmount) * 100, 100);
+
+                const hero = document.getElementById('detail-hero');
+                hero.innerHTML = `
+                    <div class="avatar hero-avatar">${data.name.substring(0, 2).toUpperCase()}</div>
+                    <h2>${data.name}</h2>
+                    <p style="color: #888; margin-bottom: 1rem;">${new Date(data.loan_date).toLocaleDateString()}</p>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="color: #888;">Restante</span>
+                        <span style="color: var(--gold); font-weight: bold;">${utils.formatCurrency(remaining)}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.8rem; color: #666;">
+                        <span>${progress.toFixed(0)}% Pago</span>
+                        <span>Total: ${utils.formatCurrency(totalAmount)}</span>
+                    </div>
+                `;
+
+                const history = document.getElementById('payment-history');
+                if (payments.length === 0) {
+                    history.innerHTML = '<p style="text-align: center; color: #666; padding: 1rem;">Nenhum pagamento.</p>';
+                } else {
+                    history.innerHTML = payments.map(p => `
+                        <div class="list-item" style="cursor: default;">
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 32px; height: 32px; background: rgba(34, 197, 94, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px;">
+                                    <i data-feather="check" style="width: 16px; height: 16px; color: var(--green);"></i>
+                                </div>
+                                <div>
+                                    <p style="font-size: 0.9rem;">Pagamento</p>
+                                    <p style="font-size: 0.7rem; color: #666;">${new Date(p.payment_date).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                            <span style="color: var(--green); font-weight: bold;">+ ${utils.formatCurrency(p.amount)}</span>
+                        </div>
+                    `).join('');
+                }
+                feather.replace();
+
+                // Setup delete button
+                document.getElementById('btn-delete-debtor').onclick = () => {
+                    if (confirm('Excluir devedor?')) {
+                        db.deleteDebtor(id);
+                        router.navigate('/debtors');
+                    }
+                };
+
+                // Setup payment button
+                document.getElementById('btn-add-payment').onclick = () => {
+                    document.getElementById('payment-modal').classList.add('active');
+                };
+            }
+        };
+
+        // --- Profile Logic ---
+        const profile = {
+            render: () => {
+                document.getElementById('profile-name').textContent = state.user.name;
+                document.getElementById('profile-email').textContent = state.user.email;
+                if (state.user.is_premium) {
+                    document.getElementById('profile-premium-badge').innerHTML = '<span style="color: var(--gold); font-size: 0.8rem; font-weight: bold;">PREMIUM MEMBER</span>';
+                }
+            }
+        };
+
+        // --- UI Helpers ---
+        const ui = {
+            createDebtorItem: (d) => {
+                return `
+                    <div class="list-item" onclick="router.navigate('/debtors/${d.id}')">
+                        <div style="display: flex; align-items: center;">
+                            <div class="avatar">${d.name.substring(0, 2).toUpperCase()}</div>
+                            <div class="item-info">
+                                <h4>${d.name}</h4>
+                                <p>${d.installments_count}x Parcelas</p>
+                            </div>
+                        </div>
+                        <div class="item-value">
+                            <div class="amount">${utils.formatCurrency(d.amount_loaned)}</div>
+                            <div class="status">Ativo</div>
+                        </div>
+                    </div>
+                `;
+            },
+            closeModal: () => {
+                document.getElementById('payment-modal').classList.remove('active');
+                document.getElementById('payment-amount-input').value = '';
+            },
+            confirmPayment: () => {
+                const amount = document.getElementById('payment-amount-input').value;
+                if (!amount) return;
+
+                db.savePayment({
+                    debtor_id: state.currentDebtor.id,
+                    amount: parseFloat(amount),
+                    payment_date: new Date().toISOString(),
+                    notes: 'Manual'
+                });
+                
+                ui.closeModal();
+                debtors.renderDetail(state.currentDebtor.id);
+            }
+        };
+
+        const utils = {
+            formatCurrency: (value) => {
+                return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+            },
+            copyPix: () => {
+                navigator.clipboard.writeText('05480342223');
+                alert('Chave Pix copiada!');
+            }
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('loading-screen').classList.remove('active');
+            
+            // Add Debtor Form
+            document.getElementById('add-debtor-form').onsubmit = (e) => {
+                e.preventDefault();
+                const data = {
+                    name: document.getElementById('add-name').value,
+                    amount_loaned: parseFloat(document.getElementById('add-amount').value),
+                    loan_date: document.getElementById('add-date').value,
+                    interest_rate: parseFloat(document.getElementById('add-rate').value),
+                    installments_count: parseInt(document.getElementById('add-installments').value),
+                    interest_frequency: 'monthly',
+                    notes: ''
+                };
+                debtors.add(data);
+            };
+
+            // Search
+            document.getElementById('search-input').oninput = (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = state.debtors.filter(d => d.name.toLowerCase().includes(term));
+                document.getElementById('debtors-list').innerHTML = filtered.map(d => ui.createDebtorItem(d)).join('');
+            };
+
+            // Handle initial route
+            router.handleRoute();
+        });
+
+        // Handle Hash Change (Navigation)
+        window.addEventListener('hashchange', () => {
+            router.handleRoute();
+        });
+    </script>
+</body>
+</html>
